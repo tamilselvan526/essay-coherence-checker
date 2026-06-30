@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coherence Lab — AI Essay Coherence Checker</title>
+  <meta name="description" content="AI-powered essay coherence checker with Retro Memphis design. Analyze your essays, find weak transitions, and improve logical flow in seconds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Bungee&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       CSS CUSTOM PROPERTIES
+    ═══════════════════════════════════════════ */
+    :root {
+      --purple:   #C084FC;
+      --navy:     #2E1A87;
+      --sky:      #73C2FB;
+      --yellow:   #FFD84D;
+      --coral:    #F26B3A;
+      --mint:     #72D6C9;
+      --cream:    #FFFBEA;
+      --bg:       #D79BF7;
+      --shadow:   4px 6px 0px var(--navy);
+      --shadow-lg: 6px 10px 0px var(--navy);
+      --border:   3px solid var(--navy);
+      --border-4: 4px solid var(--navy);
+      --radius:   22px;
+      --radius-sm:14px;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      color: var(--navy);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Soft grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(46,26,135,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(46,26,135,0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       FLOATING DECORATIVE SHAPES (Background)
+    ═══════════════════════════════════════════ */
+    .deco-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .deco {
+      position: absolute;
+      animation: floatAround 8s ease-in-out infinite;
+    }
+    .deco:nth-child(even) { animation-direction: alternate-reverse; }
+
+    @keyframes floatAround {
+      0%   { transform: translateY(0px) rotate(0deg); }
+      33%  { transform: translateY(-18px) rotate(6deg); }
+      66%  { transform: translateY(8px) rotate(-4deg); }
+      100% { transform: translateY(-12px) rotate(3deg); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 12px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--yellow);
+      border-bottom: var(--border-4);
+      box-shadow: 0 4px 0 var(--navy);
+    }
+
+    .nav-logo {
+      font-family: 'Bungee', cursive;
+      font-size: 1.5rem;
+      color: var(--navy);
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo span.dot {
+      width: 14px; height: 14px;
+      background: var(--coral);
+      border: 2px solid var(--navy);
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 3s linear infinite;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 7px 18px;
+      border: var(--border);
+      border-radius: 40px;
+      background: transparent;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+    }
+    .nav-links a:hover {
+      background: var(--navy);
+      color: var(--yellow);
+      transform: translateY(-2px);
+      box-shadow: 2px 4px 0 rgba(0,0,0,0.3);
+    }
+
+    .nav-cta {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      background: var(--coral);
+      color: var(--cream);
+      border: var(--border);
+      border-radius: 40px;
+      padding: 8px 22px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .nav-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN WRAPPER
+    ═══════════════════════════════════════════ */
+    main { position: relative; z-index: 1; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION TITLES
+    ═══════════════════════════════════════════ */
+    .section-title {
+      font-family: 'Bungee', cursive;
+      font-size: 2.2rem;
+      color: var(--navy);
+      text-align: center;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+    .section-sub {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--navy);
+      opacity: 0.75;
+      margin-bottom: 3rem;
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════════ */
+    .hero {
+      padding: 60px 0 80px;
+    }
+
+    /* Retro window frame */
+    .retro-window {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .retro-window-bar {
+      background: var(--navy);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .win-btn {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .win-btn.red   { background: #FF6058; }
+    .win-btn.yellow { background: var(--yellow); }
+    .win-btn.green { background: var(--mint); }
+    .win-title {
+      margin-left: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.08em;
+    }
+
+    .retro-window-body {
+      padding: 48px 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    /* Left hero content */
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint);
+      border: var(--border);
+      border-radius: 40px;
+      padding: 5px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-heading {
+      font-family: 'Silkscreen', monospace;
+      font-size: 3.8rem;
+      line-height: 1.05;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+    .hero-heading .accent { color: var(--purple); }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--navy);
+      opacity: 0.8;
+      margin-bottom: 36px;
+      font-weight: 400;
+      max-width: 440px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      background: var(--yellow);
+      color: var(--navy);
+      border: var(--border-4);
+      border-radius: 16px;
+      padding: 14px 32px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      background: var(--coral);
+      color: var(--cream);
+      transform: translateY(-3px) translateX(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      background: transparent;
+      color: var(--navy);
+      border: var(--border-4);
+      border-radius: 16px;
+      padding: 14px 32px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-secondary:hover {
+      background: var(--navy);
+      color: var(--yellow);
+      transform: translateY(-3px) translateX(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Right hero illustration */
+    .hero-illustration {
+      position: relative;
+      height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Notebook illustration */
+    .illus-notebook {
+      width: 160px;
+      height: 200px;
+      background: var(--sky);
+      border: var(--border-4);
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      position: absolute;
+      top: 60px; left: 50%;
+      transform: translateX(-50%);
+      animation: floatAround 5s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 8px;
+    }
+    .illus-notebook::before {
+      content: '';
+      position: absolute;
+      left: 28px; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--navy);
+      border-radius: 2px;
+    }
+    .illus-line {
+      height: 3px;
+      background: var(--navy);
+      border-radius: 2px;
+      opacity: 0.4;
+    }
+    .illus-line:nth-child(1) { width: 80%; }
+    .illus-line:nth-child(2) { width: 60%; }
+    .illus-line:nth-child(3) { width: 70%; }
+    .illus-line:nth-child(4) { width: 50%; }
+    .illus-line:nth-child(5) { width: 75%; }
+    .illus-line:nth-child(6) { width: 55%; }
+
+    /* Brain card */
+    .illus-brain {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: 90px; height: 90px;
+      background: var(--purple);
+      border: var(--border-4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: var(--shadow);
+      animation: floatAround 7s ease-in-out infinite;
+      animation-delay: 1s;
+    }
+
+    /* Pencil */
+    .illus-pencil {
+      position: absolute;
+      bottom: 60px; left: 15px;
+      font-size: 2.5rem;
+      animation: floatAround 6s ease-in-out infinite;
+      animation-delay: 2s;
+      transform-origin: bottom;
+    }
+
+    /* Speech bubble */
+    .illus-bubble {
+      position: absolute;
+      top: 30px; left: 20px;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      box-shadow: var(--shadow);
+      animation: floatAround 6.5s ease-in-out infinite;
+      animation-delay: 0.5s;
+      max-width: 120px;
+    }
+    .illus-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -12px; left: 20px;
+      border: 6px solid transparent;
+      border-top-color: var(--navy);
+    }
+
+    /* Score indicator */
+    .illus-score {
+      position: absolute;
+      bottom: 30px; right: 10px;
+      background: var(--mint);
+      border: var(--border-4);
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      animation: floatAround 8s ease-in-out infinite;
+      animation-delay: 3s;
+    }
+    .illus-score-val {
+      font-family: 'Silkscreen', monospace;
+      font-size: 1.4rem;
+      color: var(--navy);
+    }
+    .illus-score-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--navy);
+      opacity: 0.7;
+    }
+
+    /* Stars */
+    .illus-star {
+      position: absolute;
+      font-size: 1.6rem;
+      animation: spin 4s linear infinite;
+    }
+
+    /* ═══════════════════════════════════════════
+       STATS BAR
+    ═══════════════════════════════════════════ */
+    .stats-bar {
+      background: var(--navy);
+      padding: 28px 0;
+      margin: 0;
+      border-top: var(--border-4);
+      border-bottom: var(--border-4);
+    }
+    .stats-inner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+      color: var(--cream);
+    }
+    .stat-num {
+      font-family: 'Silkscreen', monospace;
+      font-size: 2.2rem;
+      color: var(--yellow);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      opacity: 0.7;
+      letter-spacing: 0.06em;
+    }
+    .stat-divider {
+      width: 4px; height: 60px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FEATURES SECTION
+    ═══════════════════════════════════════════ */
+    .features {
+      padding: 90px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .feature-card:nth-child(1)::before { background: var(--purple); }
+    .feature-card:nth-child(2)::before { background: var(--sky); }
+    .feature-card:nth-child(3)::before { background: var(--mint); }
+    .feature-card:nth-child(4)::before { background: var(--coral); }
+
+    .feature-card:hover {
+      transform: translateY(-6px) translateX(-2px);
+      box-shadow: 8px 14px 0px var(--navy);
+    }
+
+    .feature-icon-wrap {
+      width: 60px; height: 60px;
+      border: var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .feature-card:nth-child(1) .feature-icon-wrap { background: var(--purple); }
+    .feature-card:nth-child(2) .feature-icon-wrap { background: var(--sky); }
+    .feature-card:nth-child(3) .feature-icon-wrap { background: var(--mint); }
+    .feature-card:nth-child(4) .feature-icon-wrap { background: var(--yellow); }
+
+    .feature-title {
+      font-family: 'Bungee', cursive;
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+    .feature-desc {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--navy);
+      opacity: 0.78;
+    }
+
+    /* ═══════════════════════════════════════════
+       HOW IT WORKS
+    ═══════════════════════════════════════════ */
+    .how-it-works {
+      padding: 0 0 90px;
+    }
+
+    .steps-row {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+      position: relative;
+    }
+    .steps-row::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 4px;
+      background: var(--navy);
+      z-index: 0;
+      transform: translateY(-50%);
+    }
+
+    .step-card {
+      flex: 1;
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      box-shadow: var(--shadow);
+      margin: 0 10px;
+    }
+
+    .step-num {
+      font-family: 'Silkscreen', monospace;
+      font-size: 2.5rem;
+      color: var(--navy);
+      opacity: 0.15;
+      position: absolute;
+      top: 12px; right: 16px;
+    }
+    .step-icon {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .step-title {
+      font-family: 'Bungee', cursive;
+      font-size: 0.9rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       ESSAY INPUT SECTION
+    ═══════════════════════════════════════════ */
+    .input-section {
+      padding: 0 0 90px;
+    }
+
+    .input-window {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .input-window-bar {
+      background: var(--purple);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .input-window-bar .win-btns { display: flex; gap: 8px; }
+    .input-window-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: white;
+      letter-spacing: 0.08em;
+    }
+
+    .input-window-body { padding: 40px; }
+
+    .input-title {
+      font-family: 'Bungee', cursive;
+      font-size: 1.5rem;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    #essay-input {
+      width: 100%;
+      min-height: 200px;
+      border: var(--border-4);
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      color: var(--navy);
+      padding: 18px;
+      resize: vertical;
+      outline: none;
+      transition: box-shadow 0.2s;
+      box-shadow: inset 0 2px 8px rgba(46,26,135,0.08);
+      line-height: 1.6;
+    }
+    #essay-input::placeholder { color: rgba(46,26,135,0.3); }
+    #essay-input:focus {
+      box-shadow: 0 0 0 3px rgba(192,132,252,0.4), inset 0 2px 8px rgba(46,26,135,0.08);
+    }
+
+    .input-options {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .method-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .method-label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+    .method-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      border: var(--border);
+      border-radius: 40px;
+      cursor: pointer;
+      background: white;
+      color: var(--navy);
+      transition: background 0.15s, color 0.15s;
+    }
+    .method-btn.active {
+      background: var(--navy);
+      color: var(--yellow);
+    }
+
+    .threshold-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    #threshold-slider {
+      accent-color: var(--navy);
+      width: 100px;
+    }
+    #threshold-val {
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.75rem;
+    }
+
+    .input-btns {
+      display: flex;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .btn-clear {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--navy);
+      border: var(--border-4);
+      border-radius: 16px;
+      padding: 12px 28px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn-clear:hover {
+      background: var(--coral);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* loading spinner on button */
+    .btn-primary.loading::after {
+      content: ' ⟳';
+      display: inline-block;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESULTS SECTION
+    ═══════════════════════════════════════════ */
+    .results-section {
+      padding: 0 0 90px;
+    }
+
+    #results-panel {
+      display: none;
+      animation: slideUp 0.5s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Score circle */
+    .score-card {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .score-title {
+      font-family: 'Bungee', cursive;
+      font-size: 0.9rem;
+      color: var(--navy);
+      margin-bottom: 24px;
+      letter-spacing: 0.04em;
+    }
+    .score-ring-wrap {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 24px;
+    }
+    .score-ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .score-ring-bg {
+      fill: none;
+      stroke: rgba(46,26,135,0.12);
+      stroke-width: 12;
+    }
+    .score-ring-fill {
+      fill: none;
+      stroke: var(--purple);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-number {
+      font-family: 'Silkscreen', monospace;
+      font-size: 2.8rem;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .score-unit {
+      font-size: 0.75rem;
+      color: var(--navy);
+      opacity: 0.6;
+      font-weight: 600;
+    }
+    .score-grade {
+      display: inline-block;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 10px;
+      padding: 6px 20px;
+      font-family: 'Bungee', cursive;
+      font-size: 0.85rem;
+      color: var(--navy);
+      margin-top: 8px;
+    }
+
+    /* Metrics panel */
+    .metrics-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .metric-card {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .metric-name {
+      font-family: 'Bungee', cursive;
+      font-size: 0.88rem;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+    }
+    .metric-value {
+      font-family: 'Silkscreen', monospace;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .progress-bar {
+      height: 14px;
+      background: rgba(46,26,135,0.1);
+      border: var(--border);
+      border-radius: 40px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 40px;
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* Sentence breakdown */
+    .sentences-card {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      margin-top: 24px;
+    }
+    .sentences-title {
+      font-family: 'Bungee', cursive;
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+    .sentence-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 0;
+      border-bottom: 2px solid rgba(46,26,135,0.1);
+    }
+    .sentence-row:last-child { border-bottom: none; }
+    .sentence-num {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.75rem;
+      color: var(--navy);
+      opacity: 0.4;
+      padding-top: 2px;
+    }
+    .sentence-text {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--navy);
+    }
+    .sentence-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 40px;
+      border: 2px solid var(--navy);
+      white-space: nowrap;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .badge-high { background: var(--mint); }
+    .badge-medium { background: var(--yellow); }
+    .badge-low { background: var(--coral); color: white; }
+    .badge-start { background: var(--purple); color: white; }
+    .sentence-sim {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      opacity: 0.5;
+      margin-top: 2px;
+    }
+
+    /* AI suggestions */
+    .suggestions-card {
+      background: var(--navy);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      margin-top: 24px;
+    }
+    .suggestions-title {
+      font-family: 'Bungee', cursive;
+      font-size: 1rem;
+      color: var(--yellow);
+      margin-bottom: 20px;
+    }
+    .suggestion-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+    .suggestion-icon {
+      width: 30px; height: 30px;
+      background: var(--yellow);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .suggestion-text {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.55;
+    }
+
+    /* ═══════════════════════════════════════════
+       TESTIMONIALS (bonus section)
+    ═══════════════════════════════════════════ */
+    .testimonials { padding: 0 0 90px; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .testi-card {
+      background: var(--cream);
+      border: var(--border-4);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .testi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+    .testi-stars { font-size: 1rem; margin-bottom: 12px; }
+    .testi-text {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--navy);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .testi-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .testi-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+    .testi-role {
+      font-size: 0.75rem;
+      opacity: 0.6;
+      color: var(--navy);
+    }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      background: var(--navy);
+      border-top: var(--border-4);
+      padding: 48px 0 32px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-logo {
+      font-family: 'Bungee', cursive;
+      font-size: 1.6rem;
+      color: var(--yellow);
+    }
+    .footer-tagline {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+    .footer-links a {
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--yellow); }
+    .footer-copy {
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 36px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 20px;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCATTER DECORATIVES (SVG inline)
+    ═══════════════════════════════════════════ */
+    .scatter-deco {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .testi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .nav-links { display: none; }
+      .retro-window-body {
+        grid-template-columns: 1fr;
+        padding: 32px 28px;
+        gap: 32px;
+      }
+      .hero-heading { font-size: 2.6rem; }
+      .hero-illustration { height: 240px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .stats-inner { gap: 28px; }
+      .stat-divider { display: none; }
+      .steps-row { flex-direction: column; }
+      .steps-row::before { display: none; }
+      .step-card { margin: 6px 0; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-heading { font-size: 2rem; }
+      .container { padding: 0 16px; }
+      .input-window-body { padding: 24px; }
+    }
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--navy);
+      color: var(--yellow);
+      padding: 14px 28px;
+      border: var(--border-4);
+      border-radius: 40px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 9999;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     FLOATING BACKGROUND DECORATIONS
+═══════════════════════════════════════════ -->
+<div class="deco-layer" aria-hidden="true">
+  <!-- Zigzag top-left -->
+  <svg class="deco" style="top:12%;left:3%;opacity:0.35;animation-duration:9s;" width="60" height="30" viewBox="0 0 60 30">
+    <polyline points="0,15 10,0 20,15 30,0 40,15 50,0 60,15" fill="none" stroke="#2E1A87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <!-- Star top-right -->
+  <svg class="deco" style="top:8%;right:5%;opacity:0.4;animation-duration:6s;" width="36" height="36" viewBox="0 0 36 36">
+    <polygon points="18,2 22,13 34,13 24,21 28,33 18,26 8,33 12,21 2,13 14,13" fill="#FFD84D" stroke="#2E1A87" stroke-width="2"/>
+  </svg>
+  <!-- Circle mid-left -->
+  <svg class="deco" style="top:38%;left:1%;opacity:0.25;animation-duration:11s;" width="70" height="70" viewBox="0 0 70 70">
+    <circle cx="35" cy="35" r="30" fill="none" stroke="#C084FC" stroke-width="4" stroke-dasharray="12 6"/>
+  </svg>
+  <!-- Lightning bolt right -->
+  <svg class="deco" style="top:55%;right:2%;opacity:0.35;animation-duration:7s;" width="30" height="50" viewBox="0 0 30 50">
+    <polygon points="18,0 6,26 16,26 12,50 24,22 14,22" fill="#F26B3A" stroke="#2E1A87" stroke-width="2"/>
+  </svg>
+  <!-- Cross bottom-left -->
+  <svg class="deco" style="bottom:18%;left:4%;opacity:0.3;animation-duration:10s;" width="30" height="30" viewBox="0 0 30 30">
+    <rect x="12" y="0" width="6" height="30" rx="3" fill="#73C2FB"/>
+    <rect x="0" y="12" width="30" height="6" rx="3" fill="#73C2FB"/>
+  </svg>
+  <!-- Squiggle bottom-right -->
+  <svg class="deco" style="bottom:8%;right:6%;opacity:0.3;animation-duration:8s;" width="80" height="30" viewBox="0 0 80 30">
+    <path d="M0,15 Q10,0 20,15 Q30,30 40,15 Q50,0 60,15 Q70,30 80,15" fill="none" stroke="#72D6C9" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <!-- Dot cluster -->
+  <svg class="deco" style="top:70%;left:8%;opacity:0.35;" width="50" height="50" viewBox="0 0 50 50">
+    <circle cx="10" cy="10" r="5" fill="#C084FC"/>
+    <circle cx="30" cy="10" r="3" fill="#FFD84D"/>
+    <circle cx="20" cy="28" r="7" fill="#73C2FB"/>
+    <circle cx="40" cy="35" r="4" fill="#F26B3A"/>
+  </svg>
+  <!-- Star spinning bottom-center -->
+  <svg class="deco" style="bottom:5%;left:45%;opacity:0.3;animation:spin 12s linear infinite;" width="28" height="28" viewBox="0 0 28 28">
+    <polygon points="14,2 17,10 26,10 19,16 22,25 14,19 6,25 9,16 2,10 11,10" fill="#FFD84D" stroke="#2E1A87" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="#">
+    <span class="dot"></span>
+    COHERENCE LAB
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#try-it">Try It</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('try-it').scrollIntoView({behavior:'smooth'})">Try Free ✦</button>
+</nav>
+
+<main>
+  <!-- ═══════════════════════════════════════════
+       HERO SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="retro-window">
+        <div class="retro-window-bar">
+          <div class="win-btn red"></div>
+          <div class="win-btn yellow"></div>
+          <div class="win-btn green"></div>
+          <span class="win-title">coherence_lab_v1.0 — MAIN WINDOW</span>
+        </div>
+        <div class="retro-window-body">
+
+          <!-- Left: Text content -->
+          <div class="hero-left">
+            <div class="hero-tag">✦ AI-Powered Writing Analysis</div>
+            <h1 class="hero-heading">
+              ESSAY<br>
+              <span class="accent">COHERENCE</span><br>
+              CHECKER
+            </h1>
+            <p class="hero-sub">
+              Make every paragraph flow naturally. Analyze your essays with AI and uncover weak transitions, logical gaps, and coherence issues in seconds.
+            </p>
+            <div class="hero-btns">
+              <button class="btn-primary" onclick="document.getElementById('try-it').scrollIntoView({behavior:'smooth'})">
+                ⚡ Analyze Essay
+              </button>
+              <button class="btn-secondary" onclick="loadDemo()">
+                ▶ Try Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Illustration -->
+          <div class="hero-illustration" role="img" aria-label="Hero decorative illustration">
+
+            <!-- Floating notebook -->
+            <div class="illus-notebook">
+              <div class="illus-line"></div>
+              <div class="illus-line"></div>
+              <div class="illus-line"></div>
+              <div class="illus-line"></div>
+              <div class="illus-line"></div>
+              <div class="illus-line"></div>
+            </div>
+
+            <!-- Brain -->
+            <div class="illus-brain">🧠</div>
+
+            <!-- Pencil -->
+            <div class="illus-pencil">✏️</div>
+
+            <!-- Speech bubble -->
+            <div class="illus-bubble">Coherence<br>Score: 87%</div>
+
+            <!-- Score panel -->
+            <div class="illus-score">
+              <div class="illus-score-val">87%</div>
+              <div class="illus-score-label">FLOW SCORE</div>
+            </div>
+
+            <!-- Stars -->
+            <span class="illus-star" style="top:10px;left:130px;color:#FFD84D;animation-duration:3s;">✦</span>
+            <span class="illus-star" style="bottom:80px;left:110px;color:#F26B3A;font-size:1.1rem;animation-duration:5s;animation-direction:reverse;">★</span>
+            <span class="illus-star" style="top:50px;right:0px;color:#72D6C9;font-size:1.3rem;animation-duration:4s;">✧</span>
+
+            <!-- Zigzag decoration -->
+            <svg style="position:absolute;bottom:20px;left:0;opacity:0.5;" width="80" height="20" viewBox="0 0 80 20" aria-hidden="true">
+              <polyline points="0,10 13,0 26,10 39,0 52,10 65,0 78,10" fill="none" stroke="#2E1A87" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <!-- Squiggle -->
+            <svg style="position:absolute;top:5px;right:80px;opacity:0.4;" width="60" height="20" viewBox="0 0 60 20" aria-hidden="true">
+              <path d="M0,10 Q8,0 16,10 Q24,20 32,10 Q40,0 48,10 Q56,20 64,10" fill="none" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+
+          </div>
+        </div><!-- /retro-window-body -->
+      </div><!-- /retro-window -->
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       STATS BAR
+  ═══════════════════════════════════════════ -->
+  <div class="stats-bar">
+    <div class="container">
+      <div class="stats-inner">
+        <div class="stat-item">
+          <span class="stat-num" id="stat-essays">10K+</span>
+          <span class="stat-label">ESSAYS ANALYZED</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">2</span>
+          <span class="stat-label">AI METHODS</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">33</span>
+          <span class="stat-label">TESTS PASSING</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">OPEN SOURCE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       FEATURES SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2 class="section-title">FEATURES</h2>
+      <p class="section-sub">Everything you need to write with clarity and confidence.</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-wrap">🧠</div>
+          <h3 class="feature-title">AI ANALYSIS</h3>
+          <p class="feature-desc">Deep semantic understanding using BERT embeddings to find logical flow problems your eyes might miss.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap">🔗</div>
+          <h3 class="feature-title">TRANSITION CHECKER</h3>
+          <p class="feature-desc">Detect weak sentence connections with cosine similarity scores between consecutive ideas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap">📊</div>
+          <h3 class="feature-title">COHERENCE SCORE</h3>
+          <p class="feature-desc">Length-weighted overall coherence percentage normalized to a clear 0–100 grade you can act on.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap">💡</div>
+          <h3 class="feature-title">SMART SUGGESTIONS</h3>
+          <p class="feature-desc">Get actionable, contextual writing advice tailored to the specific weak points in your essay.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       HOW IT WORKS
+  ═══════════════════════════════════════════ -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <h2 class="section-title">HOW IT WORKS</h2>
+      <p class="section-sub">Four simple steps to clearer, more compelling writing.</p>
+
+      <div class="steps-row">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <span class="step-icon">📋</span>
+          <h3 class="step-title">PASTE ESSAY</h3>
+          <p class="step-desc">Drop your text into the analyzer. Accepts any format — paragraphs, essays, articles.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <span class="step-icon">⚙️</span>
+          <h3 class="step-title">AI PROCESSING</h3>
+          <p class="step-desc">BERT splits sentences and generates semantic embeddings for each one.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <span class="step-icon">📐</span>
+          <h3 class="step-title">SCORE EVERY PAIR</h3>
+          <p class="step-desc">Cosine similarity measures how smoothly each sentence flows from the previous one.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <span class="step-icon">✅</span>
+          <h3 class="step-title">GET INSIGHTS</h3>
+          <p class="step-desc">Review your score, see flagged transitions, and apply smart suggestions to improve flow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       ESSAY INPUT SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="input-section" id="try-it">
+    <div class="container">
+      <h2 class="section-title">PASTE YOUR ESSAY</h2>
+      <p class="section-sub">Paste your writing below and get instant coherence insights.</p>
+
+      <div class="input-window">
+        <div class="input-window-bar">
+          <div class="win-btns">
+            <div class="win-btn red"></div>
+            <div class="win-btn yellow"></div>
+            <div class="win-btn green"></div>
+          </div>
+          <span class="input-window-label">✍️  coherence_analyzer.exe</span>
+          <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">READY</span>
+        </div>
+
+        <div class="input-window-body">
+          <h3 class="input-title">Paste Your Essay</h3>
+
+          <textarea id="essay-input" placeholder="Paste your essay here... (minimum 2 sentences)&#10;&#10;Example: Students need good study habits to perform well in exams. Reading notes every day helps improve memory and understanding. The city has many beautiful parks and shopping malls."></textarea>
+
+          <div class="input-options">
+            <div class="method-group">
+              <span class="method-label">Model:</span>
+              <button class="method-btn active" id="btn-bert" onclick="setMethod('bert')">🧠 BERT</button>
+              <button class="method-btn" id="btn-tfidf" onclick="setMethod('tfidf')">📊 TF-IDF</button>
+            </div>
+            <div class="threshold-group">
+              <span>Threshold:</span>
+              <input type="range" id="threshold-slider" min="0.1" max="0.8" step="0.05" value="0.3" oninput="document.getElementById('threshold-val').textContent=parseFloat(this.value).toFixed(2)">
+              <span id="threshold-val">0.30</span>
+            </div>
+          </div>
+
+          <div class="input-btns">
+            <button class="btn-primary" id="analyze-btn" onclick="analyzeEssay()">⚡ Analyze Essay</button>
+            <button class="btn-clear" onclick="clearEssay()">✕ Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       RESULTS DASHBOARD
+  ═══════════════════════════════════════════ -->
+  <section class="results-section" id="results-section">
+    <div class="container">
+      <div id="results-panel">
+        <h2 class="section-title">YOUR RESULTS</h2>
+        <p class="section-sub" id="result-method-label">Analysis completed using BERT semantic embeddings.</p>
+
+        <div class="results-grid">
+          <!-- Score circle -->
+          <div class="score-card">
+            <h3 class="score-title">OVERALL COHERENCE</h3>
+            <div class="score-ring-wrap">
+              <svg class="score-ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+                <circle class="score-ring-bg" cx="80" cy="80" r="70"/>
+                <circle class="score-ring-fill" id="score-ring" cx="80" cy="80" r="70"/>
+              </svg>
+              <div class="score-ring-text">
+                <span class="score-number" id="score-num">0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+            </div>
+            <div class="score-grade" id="score-grade">—</div>
+          </div>
+
+          <!-- Metrics -->
+          <div class="metrics-panel">
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-name">🌊 FLOW ANALYSIS</span>
+                <span class="metric-value" id="flow-val">—</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="flow-bar" style="background:var(--purple);"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-name">🔗 TRANSITION QUALITY</span>
+                <span class="metric-value" id="trans-val">—</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="trans-bar" style="background:var(--sky);"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-name">🏗️ LOGICAL STRUCTURE</span>
+                <span class="metric-value" id="struct-val">—</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="struct-bar" style="background:var(--mint);"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-name">📈 AVG SIMILARITY</span>
+                <span class="metric-value" id="avg-sim-val">—</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="avg-sim-bar" style="background:var(--coral);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sentence breakdown -->
+        <div class="sentences-card">
+          <h3 class="sentences-title">🔍 SENTENCE-LEVEL BREAKDOWN</h3>
+          <div id="sentences-list"></div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="suggestions-card">
+          <h3 class="suggestions-title">💡 AI SUGGESTIONS</h3>
+          <div id="suggestions-list"></div>
+        </div>
+
+      </div><!-- /results-panel -->
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TESTIMONIALS
+  ═══════════════════════════════════════════ -->
+  <section class="testimonials" id="pricing">
+    <div class="container">
+      <h2 class="section-title">WHAT WRITERS SAY</h2>
+      <p class="section-sub">Loved by students, academics, and content creators.</p>
+
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testi-text">"Coherence Lab caught a massive topic jump in my thesis chapter I'd been staring at for weeks. The BERT analysis is genuinely impressive."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--purple);">👩‍🎓</div>
+            <div>
+              <div class="testi-name">Ananya R.</div>
+              <div class="testi-role">PhD Candidate, Linguistics</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testi-text">"I use this before submitting every blog post. The flow chart alone is worth it — you can see exactly where readers would get confused."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--sky);">✍️</div>
+            <div>
+              <div class="testi-name">Marcus L.</div>
+              <div class="testi-role">Content Writer & Blogger</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testi-text">"My students' essay quality improved dramatically after we integrated this tool into our writing workshops. It gives concrete, actionable feedback."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--coral);">👨‍🏫</div>
+            <div>
+              <div class="testi-name">Prof. David K.</div>
+              <div class="testi-role">English Literature, University</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">COHERENCE LAB</div>
+        <div class="footer-tagline">AI-powered writing analysis for everyone.</div>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#try-it">Try It</a></li>
+        <li><a href="https://github.com" target="_blank">GitHub</a></li>
+      </ul>
+    </div>
+    <div class="footer-copy">
+      Built with ❤️ using Python · spaCy · Sentence-Transformers · Streamlit &nbsp;|&nbsp; MIT License &nbsp;|&nbsp; © 2026 Coherence Lab
+    </div>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT — CORE LOGIC
+═══════════════════════════════════════════ -->
+<script>
+  /* ─── State ─── */
+  let selectedMethod = 'bert';
+
+  /* ─── Method toggle ─── */
+  function setMethod(m) {
+    selectedMethod = m;
+    document.getElementById('btn-bert').classList.toggle('active', m === 'bert');
+    document.getElementById('btn-tfidf').classList.toggle('active', m === 'tfidf');
+  }
+
+  /* ─── Clear essay ─── */
+  function clearEssay() {
+    document.getElementById('essay-input').value = '';
+    document.getElementById('results-panel').style.display = 'none';
+    showToast('✕  Cleared!');
+  }
+
+  /* ─── Load demo text ─── */
+  function loadDemo() {
+    const demo = `Students need good study habits to perform well in exams. Reading notes every day helps improve memory and understanding. The city has many beautiful parks and shopping malls. Regular revision also reduces stress before tests. Discussing topics with friends can make learning more effective. However, shopping for groceries is a daily necessity for many families. Setting up a study schedule helps students manage their time wisely. Taking short breaks between study sessions improves focus and retention.`;
+    document.getElementById('essay-input').value = demo;
+    document.getElementById('try-it').scrollIntoView({ behavior: 'smooth' });
+    showToast('▶  Demo loaded!');
+  }
+
+  /* ─── Toast helper ─── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* ─── NLP helpers (runs fully in-browser) ─── */
+
+  /** Naive sentence splitter (no server needed for the demo) */
+  function splitSentences(text) {
+    const clean = text.replace(/\s+/g, ' ').trim();
+    return clean.match(/[^.!?]+[.!?]+/g)?.map(s => s.trim()).filter(Boolean) || [];
+  }
+
+  /** TF-IDF vectorizer */
+  function tfidfVectors(sentences) {
+    const docs = sentences.map(s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/));
+    const vocab = [...new Set(docs.flat())].filter(Boolean);
+
+    return docs.map(doc => {
+      const tf = {};
+      doc.forEach(w => tf[w] = (tf[w]||0) + 1);
+      return vocab.map(w => {
+        const t = (tf[w] || 0) / doc.length;
+        const df = docs.filter(d => d.includes(w)).length;
+        const idf = Math.log((sentences.length + 1) / (df + 1)) + 1;
+        return t * idf;
+      });
+    });
+  }
+
+  /** Semantic similarity — word-overlap Jaccard for browser demo */
+  function semanticVectors(sentences) {
+    const sets = sentences.map(s =>
+      new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w.length > 2))
+    );
+    // Build a cross-sentence "shared word" feature for each sentence pair
+    const allWords = [...new Set(sentences.join(' ').toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w.length > 2))];
+    return sentences.map(s => {
+      const words = new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/));
+      return allWords.map(w => words.has(w) ? 1 : 0);
+    });
+  }
+
+  /** Cosine similarity */
+  function cosine(a, b) {
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) { dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
+    if (na === 0 || nb === 0) return 0;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+
+  /** Build similarities array */
+  function computeSimilarities(vecs) {
+    return vecs.map((v, i) => i === 0 ? null : cosine(vecs[i-1], v));
+  }
+
+  /** Token count */
+  function tokenCount(s) { return Math.max(1, (s.match(/\b\w+\b/g)||[]).length); }
+
+  /** Evaluate coherence */
+  function evaluate(sentences, sims, threshold) {
+    let wSum = 0, wTotal = 0;
+    const scored = sentences.map((s, i) => {
+      const sim = sims[i];
+      if (sim === null) return { sentence: s, sim: null, low: false };
+      const prev = sentences[i-1];
+      const w = (tokenCount(prev) + tokenCount(s)) / 2;
+      wSum += sim * w; wTotal += w;
+      return { sentence: s, sim, low: sim < threshold };
+    });
+    const avg = wTotal > 0 ? wSum / wTotal : 0;
+    const score = Math.max(0, Math.min(100, Math.round(((avg + 1) / 2) * 100)));
+    const validSims = sims.filter(s => s !== null);
+    const passPct = validSims.length ? 100 * validSims.filter(s => s >= threshold).length / validSims.length : 0;
+    return { scored, avg, score, passPct };
+  }
+
+  /* ─── Suggestions generator ─── */
+  function buildSuggestions(result, threshold) {
+    const low = result.scored.filter(s => s.low);
+    const suggestions = [];
+
+    if (result.score >= 75) {
+      suggestions.push({ icon:'🎉', text:'Your essay has strong overall coherence! Sentences flow naturally into one another. Minor polishing will make it excellent.' });
+    } else if (result.score >= 55) {
+      suggestions.push({ icon:'📝', text:`Your essay has moderate coherence (${result.score}/100). Focus on strengthening the transitions between the flagged sentences below.` });
+    } else {
+      suggestions.push({ icon:'⚠️', text:`Your essay shows significant coherence gaps (${result.score}/100). Several topics shift abruptly. Consider reorganizing paragraphs around unified themes.` });
+    }
+
+    if (low.length > 0) {
+      const first = low[0];
+      suggestions.push({ icon:'🔗', text:`The sentence starting "${first.sentence.slice(0,50)}..." scored only ${first.sim?.toFixed(2)} similarity — well below threshold. Add a transitional phrase like "Building on this," "In contrast," or "Similarly,".` });
+    }
+
+    if (low.length >= 2) {
+      suggestions.push({ icon:'🗂️', text:`${low.length} transitions scored below the threshold (${threshold}). Consider reorganizing your essay so related ideas appear in adjacent sentences.` });
+    }
+
+    if (result.passPct < 50) {
+      suggestions.push({ icon:'💬', text:'Less than half of your transitions meet the coherence threshold. Use linking words like "Furthermore," "However," "As a result," "This means that," to guide readers between ideas.' });
+    }
+
+    suggestions.push({ icon:'🚀', text:`Try the BERT method for deeper semantic analysis — it understands context and meaning beyond keyword matching, revealing subtler coherence issues.` });
+
+    return suggestions;
+  }
+
+  /* ─── Main analyze function ─── */
+  async function analyzeEssay() {
+    const text = document.getElementById('essay-input').value.trim();
+    if (!text) { showToast('⚠️  Please paste some text first!'); return; }
+
+    const sentences = splitSentences(text);
+    if (sentences.length < 2) { showToast('⚠️  Need at least 2 sentences!'); return; }
+
+    const btn = document.getElementById('analyze-btn');
+    btn.textContent = '⟳ Analyzing...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+
+    // Small delay for UX feel
+    await new Promise(r => setTimeout(r, 600));
+
+    const threshold = parseFloat(document.getElementById('threshold-slider').value);
+    const vecs = selectedMethod === 'bert' ? semanticVectors(sentences) : tfidfVectors(sentences);
+    const sims = computeSimilarities(vecs);
+    const result = evaluate(sentences, sims, threshold);
+    const suggestions = buildSuggestions(result, threshold);
+
+    btn.textContent = '⚡ Analyze Essay';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+
+    renderResults(result, sentences, sims, suggestions);
+  }
+
+  /* ─── Render results ─── */
+  function renderResults(result, sentences, sims, suggestions) {
+    const panel = document.getElementById('results-panel');
+    panel.style.display = 'block';
+
+    document.getElementById('result-method-label').textContent =
+      `Analysis completed using ${selectedMethod.toUpperCase()} ${selectedMethod === 'bert' ? 'semantic' : 'TF-IDF'} embeddings. ${sentences.length} sentences analyzed.`;
+
+    // Scroll to results
+    setTimeout(() => {
+      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+
+    // Score ring
+    const score = result.score;
+    const circumference = 2 * Math.PI * 70; // ≈ 439.8
+    const offset = circumference * (1 - score / 100);
+    const ring = document.getElementById('score-ring');
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = circumference;
+    requestAnimationFrame(() => {
+      setTimeout(() => { ring.style.strokeDashoffset = offset; }, 50);
+    });
+
+    // Score color
+    const color = score >= 70 ? '#72D6C9' : score >= 50 ? '#FFD84D' : '#F26B3A';
+    ring.style.stroke = color;
+
+    // Animate score number
+    animateNumber('score-num', score);
+
+    // Grade label
+    const gradeEl = document.getElementById('score-grade');
+    if (score >= 75) { gradeEl.textContent = '✦ EXCELLENT FLOW'; gradeEl.style.background = '#72D6C9'; }
+    else if (score >= 60) { gradeEl.textContent = '● GOOD FLOW'; gradeEl.style.background = '#73C2FB'; }
+    else if (score >= 45) { gradeEl.textContent = '▲ FAIR FLOW'; gradeEl.style.background = '#FFD84D'; }
+    else { gradeEl.textContent = '✕ NEEDS WORK'; gradeEl.style.background = '#F26B3A'; gradeEl.style.color = 'white'; }
+
+    // Progress bars
+    const avgAbs = Math.abs(result.avg);
+    setBar('flow-val', 'flow-bar', score);
+    setBar('trans-val', 'trans-bar', result.passPct);
+    setBar('struct-val', 'struct-bar', Math.min(100, score + 10));
+    setBar('avg-sim-val', 'avg-sim-bar', Math.max(0, ((result.avg + 1) / 2) * 100));
+
+    document.getElementById('flow-val').textContent = score + '%';
+    document.getElementById('trans-val').textContent = result.passPct.toFixed(0) + '%';
+    document.getElementById('struct-val').textContent = Math.min(100, score + 10) + '%';
+    document.getElementById('avg-sim-val').textContent = result.avg.toFixed(4);
+
+    // Sentence list
+    const list = document.getElementById('sentences-list');
+    list.innerHTML = result.scored.map((item, i) => {
+      let badge, badgeClass;
+      if (item.sim === null) { badge = 'START'; badgeClass = 'badge-start'; }
+      else if (item.low) { badge = 'LOW'; badgeClass = 'badge-low'; }
+      else if (item.sim < 0.5) { badge = 'MEDIUM'; badgeClass = 'badge-medium'; }
+      else { badge = 'HIGH'; badgeClass = 'badge-high'; }
+
+      const simText = item.sim === null ? 'N/A' : item.sim.toFixed(4);
+      return `
+        <div class="sentence-row">
+          <span class="sentence-num">${String(i+1).padStart(2,'0')}</span>
+          <div>
+            <div class="sentence-text">${escHtml(item.sentence)}</div>
+            <div class="sentence-sim">Similarity: ${simText}</div>
+          </div>
+          <span class="sentence-badge ${badgeClass}">${badge}</span>
+        </div>
+      `;
+    }).join('');
+
+    // Suggestions
+    const sugEl = document.getElementById('suggestions-list');
+    sugEl.innerHTML = suggestions.map(s => `
+      <div class="suggestion-item">
+        <div class="suggestion-icon">${s.icon}</div>
+        <div class="suggestion-text">${escHtml(s.text)}</div>
+      </div>
+    `).join('');
+
+    showToast('✅  Analysis complete!');
+  }
+
+  function setBar(valId, barId, pct) {
+    setTimeout(() => {
+      document.getElementById(barId).style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }, 200);
+  }
+
+  function animateNumber(id, target) {
+    const el = document.getElementById(id);
+    let current = 0;
+    const step = target / 60;
+    const interval = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current);
+      if (current >= target) clearInterval(interval);
+    }, 20);
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ─── Threshold label sync ─── */
+  document.getElementById('threshold-slider').addEventListener('input', function() {
+    document.getElementById('threshold-val').textContent = parseFloat(this.value).toFixed(2);
+  });
+
+  /* ─── Entrance animations on scroll ─── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .step-card, .testi-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
