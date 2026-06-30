@@ -120,7 +120,7 @@ Transitions at/above threshold:   25.0% (Threshold: 0.3)
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/essay-coherence-checker.git
+git clone https://github.com/tamilselvan526/essay-coherence-checker.git
 cd essay-coherence-checker
 ```
 
